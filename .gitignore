@@ -1,0 +1,24 @@
+# Secrets and environment variables
+.env
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Data files and trained model artifacts
+data/raw/*.csv
+data/processed/*.parquet
+models/*.joblib
+models/*.pkl
+
+# Python cache and Jupyter checkpoints
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
