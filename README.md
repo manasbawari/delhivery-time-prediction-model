@@ -24,18 +24,18 @@ delivery time prediction model/
 │   └── processed/                # Curated Parquet output (trips_clean.parquet)
 ├── models/                       # Serialized pipeline (.joblib)
 ├── notebooks/
-│   └── 01_eda_and_outliers.ipynb # Phase 4 EDA & outlier checks
+│   ├── 01_ingest_raw.ipynb        # Phase 2: Load CSV -> PostgreSQL raw_trips
+│   ├── 02_transform_sql.ipynb     # Phase 3: Run SQL ELT -> curated_trips + Parquet
+│   ├── 03_eda_and_outliers.ipynb  # Phase 4: EDA & outlier checks
+│   ├── 04_train_model.ipynb       # Phase 5: Train, benchmark, tune & save .joblib
+│   └── 05_predict_batch.ipynb     # Phase 6: Batch predict -> PostgreSQL predicted_deliveries
 ├── sql/
-│   ├── 01_create_raw_table.sql   # Bronze table DDL
-│   └── 02_clean_and_aggregate.sql# Silver ELT query (2-step aggregation)
+│   ├── 01_create_raw_table.sql    # Bronze table DDL
+│   └── 02_clean_and_aggregate.sql # Silver ELT query (2-step aggregation)
 └── src/
     ├── __init__.py
-    ├── config.py                 # Paths, fixed schema, and .env DB engine
-    ├── utils.py                  # Shared outlier filter & regression metrics
-    ├── 01_ingest_raw.py          # Phase 2: Load CSV -> PostgreSQL raw_trips
-    ├── 02_transform_sql.py       # Phase 3: Run SQL ELT -> curated_trips + Parquet
-    ├── 03_train_model.py         # Phase 5: Train, benchmark, tune & save .joblib
-    └── 04_predict_batch.py       # Phase 6: Batch predict -> PostgreSQL predicted_deliveries
+    ├── config.py                  # Paths, fixed schema, and .env DB engine
+    └── utils.py                   # Shared outlier filter & regression metrics
 ```
 
 ## Setup & Execution Order
@@ -43,12 +43,12 @@ delivery time prediction model/
 1. Create a PostgreSQL database named `delhivery_db`.
 2. Update `.env` with your PostgreSQL `DB_PASSWORD`.
 3. Install dependencies: `pip install -r requirements.txt`
-4. Run pipeline modules in order (or cell-by-cell in VS Code Interactive Window):
-   1. `src/01_ingest_raw.py`
-   2. `src/02_transform_sql.py`
-   3. `notebooks/01_eda_and_outliers.ipynb`
-   4. `src/03_train_model.py`
-   5. `src/04_predict_batch.py`
+4. Run the notebooks in order using your `.venv` (Python 3.12.10) kernel:
+   1. `notebooks/01_ingest_raw.ipynb`
+   2. `notebooks/02_transform_sql.ipynb`
+   3. `notebooks/03_eda_and_outliers.ipynb`
+   4. `notebooks/04_train_model.ipynb`
+   5. `notebooks/05_predict_batch.ipynb`
    6. *(Optional)* Launch UI with `streamlit run app.py`
 
 ## Model Comparison (Populate After Phase 5)
