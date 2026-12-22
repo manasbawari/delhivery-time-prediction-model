@@ -1,6 +1,6 @@
 # Delivery Time Prediction Pipeline (Delhivery Logistics)
 
-End-to-end **Data Engineering + Machine Learning** pipeline predicting real-world delivery transit duration (`actual_time` in minutes) from operational logistics logs.
+End-to-end **Data Engineering + Machine Learning** pipeline predicting real-world delivery transit duration (`actual_time` in minutes) from operational logistics logs ([Kaggle Delhivery Dataset](https://www.kaggle.com/datasets/nayanack/delhivery-data)).
 
 ## Architecture Overview
 
@@ -51,11 +51,18 @@ delivery time prediction model/
    5. `notebooks/05_predict_batch.ipynb`
    6. *(Optional)* Launch UI with `streamlit run app.py`
 
-## Model Comparison (Populate After Phase 5)
+## Model Comparison & Results (Test Set)
 
-| Model | MAE (mins) | RMSE (mins) | MAPE (%) | R² |
-| :--- | :---: | :---: | :---: | :---: |
-| Domain Baseline (Raw OSRM) | — | — | — | — |
-| Ridge Regression | — | — | — | — |
-| Random Forest | — | — | — | — |
-| XGBoost (Tuned) | — | — | — | — |
+| Model | MAE (mins) | RMSE (mins) | MAPE (%) | R² | Train 5-Fold CV MAE |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Domain Baseline (Raw OSRM) | 196.51 | 359.02 | 53.03% | 0.5837 | — |
+| Ridge Regression | 81.07 | 153.14 | 44.03% | 0.9243 | 79.99 |
+| Random Forest | **62.43** | **122.90** | 30.89% | **0.9512** | **63.01** |
+| XGBoost (Default) | 66.43 | 128.42 | 32.73% | 0.9467 | 66.07 |
+| XGBoost (Tuned) | 63.61 | 126.04 | **30.61%** | 0.9487 | — |
+
+### Key Pipeline Findings
+* **Data Grain Normalization:** Collapsed **144,867** raw segment/checkpoint rows into **14,787** unique delivery trips (`8,906` Carting, `5,881` FTL) via two-step PostgreSQL CTE aggregation, leaving **14,785** trips after filtering 2 (`0.01%`) physical speed/duration outliers.
+* **Error Reduction Over Map Routing:** Real-world mean delivery time (`356.3` mins) is >2.2× raw OSRM estimates (`161.7` mins). Tree ensembles cut average error by **~68%** (`196.51` → `62.43–63.61` mins MAE) and boosted R² from `0.5837` to `~0.95`.
+* **Top Predictive Signals (Tuned XGBoost):** `osrm_distance` (`72.4%`), `osrm_time` (`18.8%`), and `actual_distance_to_destination` (`3.1%`) account for **~94.3%** of split importance, while `route_type`, `avg_osrm_speed`, `is_same_state`, `creation_hour`, and `is_weekend` contribute ~5.7% combined.
+* **Why RMSE > MAE:** Trip durations are heavily right-skewed (median `148` mins vs. max `6,265` mins across `2,840` km), so rare multi-day freight delays amplify squared error (`RMSE`) relative to `MAE`.
